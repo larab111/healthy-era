@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Healthy Era</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+  background: #f5f5f4;
+  color: #2e2e2e;
+}
+
+.container {
+  max-width: 520px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+}
+
+h2 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.streak {
+  font-size: 14px;
+  color: #444;
+  margin-top: 6px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #44403c;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #292524;
+}
+
+input[type="file"] {
+  margin-top: 10px;
+}
+
+img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+.feedback {
+  font-size: 14px;
+  margin-top: 10px;
+  color: #444;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #777;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>My Healthy Era</h1>
+  <p class="subtitle">Consistency over control</p>
+
+  <div class="card">
+    <h2>🔥 Weekly Streak</h2>
+    <p class="streak">Current streak: <span id="streak">0</span> days</p>
+  </div>
+
+  <div class="card">
+    <h2>🏋️ Movement</h2>
+    <label><input type="checkbox" class="habit"> Gym / Active today</label>
+  </div>
+
+  <div class="card">
+    <h2>💧 Hydration</h2>
+    <label><input type="checkbox" class="habit"> Drank enough water</label>
+  </div>
+
+  <div class="card">
+    <h2>🍽️ Balanced Eating</h2>
+    <label><input type="checkbox" class="habit"> Protein included</label>
+    <label><input type="checkbox" class="habit"> Carbs included</label>
+    <label><input type="checkbox" class="habit"> Fruit or veg included</label>
+    <label><input type="checkbox" class="habit"> Ate enough (not restrictive)</label>
+  </div>
+
+  <div class="card">
+    <h2>📸 Meal Check (no calories)</h2>
+    <input type="file" accept="image/*" id="mealPhoto">
+    <img id="preview">
+    <p class="feedback" id="mealFeedback">
+      Upload a meal photo and check balance — not numbers.
+    </p>
+  </div>
+
+  <button onclick="resetWeek()">Reset Week</button>
+
+  <footer>
+    You are allowed to fuel your body 💛
+  </footer>
+</div>
+
+<script>
+const habits = document.querySelectorAll(".habit");
+let streak = Number(localStorage.getItem("streak")) || 0;
+
+habits.forEach((box, i) => {
+  box.checked = localStorage.getItem("habit" + i) === "true";
+  box.addEventListener("change", () => {
+    localStorage.setItem("habit" + i, box.checked);
+    updateStreak();
+  });
+});
+
+function updateStreak() {
+  if ([...habits].every(h => h.checked)) {
+    streak++;
+    localStorage.setItem("streak", streak);
+    habits.forEach(h => h.checked = false);
+    habits.forEach((_, i) => localStorage.setItem("habit" + i, false));
+  }
+  document.getElementById("streak").textContent = streak;
+}
+
+document.getElementById("streak").textContent = streak;
+
+// Meal photo preview + feedback
+const mealPhoto = document.getElementById("mealPhoto");
+const preview = document.getElementById("preview");
+const feedback = document.getElementById("mealFeedback");
+
+mealPhoto.addEventListener("change", () => {
+  const file = mealPhoto.files[0];
+  if (!file) return;
+
+  preview.src = URL.createObjectURL(file);
+  feedback.textContent =
+    "Check: protein present? carbs for energy? colour from veg/fruit? If yes → great meal.";
+});
+
+function resetWeek() {
+  if (confirm("Reset weekly habits and streak?")) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+</script>
+</body>
+</html>
